@@ -2234,6 +2234,38 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(read_json(DATA / 'model_change_log.json', []))
         elif p == '/api/last-result':
             self.send_json(read_json(DATA / 'last_model_change_result.json', {}))
+        elif p == '/api/model-recommend':
+            # 智能模型推荐端点
+            agent_id = body.get('agentId', '')
+            task_desc = body.get('taskDescription', '')
+            if not agent_id:
+                self.send_json({'ok': False, 'error': 'agentId required'}, 400)
+                return
+            
+            # 引入 model_manager
+            sys.path.insert(0, str(SCRIPTS))
+            try:
+                from model_manager import recommend_model_for_task
+                rec = recommend_model_for_task(task_desc, agent_id)
+                self.send_json({'ok': True, **rec})
+            except Exception as e:
+                log.error(f'model-recommend error: {e}')
+                self.send_json({'ok': False, 'error': str(e)}, 500)
+        elif p == '/api/model-registry':
+            # 获取完整模型注册表
+            sys.path.insert(0, str(SCRIPTS))
+            try:
+                from model_manager import ModelManager
+                manager = ModelManager()
+                self.send_json({
+                    'ok': True,
+                    'registry': manager.model_registry,
+                    'providers': manager.get_all_providers(),
+                    'agentRecommendations': manager.agent_recommendations
+                })
+            except Exception as e:
+                log.error(f'model-registry error: {e}')
+                self.send_json({'ok': False, 'error': str(e)}, 500)
         elif p == '/api/officials-stats':
             self.send_json(read_json(DATA / 'officials_stats.json', {}))
         elif p == '/api/morning-brief':

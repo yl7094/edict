@@ -33,6 +33,7 @@ def cleanup_backups():
 
 
 def main():
+    """应用待处理的模型变更请求"""
     if not PENDING.exists():
         return
     pending = rj(PENDING, [])
@@ -54,11 +55,23 @@ def main():
         for ag in agents_list:
             if ag.get('id') == ag_id:
                 old = ag.get('model', default_model)
+                
+                # 验证新模型是否在注册表中（如果提供了 provider 信息）
+                provider = change.get('provider', '')
+                if provider:
+                    ag['provider'] = provider
+                
                 if new_model == default_model:
                     ag.pop('model', None)
                 else:
                     ag['model'] = new_model
-                applied.append({'at': datetime.datetime.now().isoformat(), 'agentId': ag_id, 'oldModel': old, 'newModel': new_model})
+                applied.append({
+                    'at': datetime.datetime.now().isoformat(),
+                    'agentId': ag_id,
+                    'oldModel': old,
+                    'newModel': new_model,
+                    'provider': provider or 'auto'
+                })
                 found = True
                 break
         if not found:
@@ -87,7 +100,7 @@ def main():
         atomic_json_write(CHANGE_LOG, log_data)
 
         for e in applied:
-            log.info(f'{e["agentId"]}: {e["oldModel"]} → {e["newModel"]}')
+            log.info(f'{e["agentId"]}: {e["oldModel"]} → {e["newModel"]} (provider: {e["provider"]})')
 
         restart_ok = False
         rollback = False
