@@ -1,0 +1,181 @@
+{
+  "research_pipeline": {
+    "_comment": "AutoResearchClaw × Edict 整合配置",
+    
+    "stage_models": {
+      "_comment": "为不同研究阶段配置最优模型",
+      
+      "literature_review": {
+        "model": "claude-sonnet-4-6",
+        "provider": "zero-token-gateway",
+        "reason": "高推理能力，适合文献理解与综合",
+        "max_tokens": 8000,
+        "temperature": 0.3
+      },
+      
+      "methodology": {
+        "model": "deepseek-reasoner",
+        "provider": "zero-token-gateway",
+        "reason": "长上下文，适合复杂推理",
+        "max_tokens": 16000,
+        "temperature": 0.2
+      },
+      
+      "experiments": {
+        "model": "qwen-7b",
+        "provider": "omlx-local",
+        "reason": "本地部署，可调参，适合批量实验",
+        "max_tokens": 4000,
+        "temperature": 0.1
+      },
+      
+      "discussion": {
+        "model": "claude-sonnet-4-6",
+        "provider": "zero-token-gateway",
+        "reason": "高质量分析与表述",
+        "max_tokens": 8000,
+        "temperature": 0.3
+      },
+      
+      "writing": {
+        "model": "gpt-4-turbo",
+        "provider": "zero-token-gateway",
+        "reason": "学术写作优化",
+        "max_tokens": 16000,
+        "temperature": 0.2
+      }
+    },
+    
+    "audit_models": {
+      "_comment": "审核部门使用的模型配置",
+      
+      "menxia": {
+        "model": "deepseek-reasoner",
+        "provider": "zero-token-gateway",
+        "max_tokens": 8000
+      },
+      
+      "xingbu": {
+        "model": "claude-sonnet-4-6",
+        "provider": "zero-token-gateway",
+        "max_tokens": 8000
+      }
+    },
+    
+    "agents": {
+      "_comment": "各 Agent 的默认模型配置",
+      
+      "zhongshu": {
+        "model": "claude-sonnet-4-6",
+        "provider": "zero-token-gateway"
+      },
+      
+      "menxia": {
+        "model": "deepseek-reasoner",
+        "provider": "zero-token-gateway"
+      },
+      
+      "shangshu": {
+        "model": "claude-sonnet-4-6",
+        "provider": "zero-token-gateway"
+      },
+      
+      "bingbu": {
+        "model": "qwen-7b",
+        "provider": "omlx-local"
+      },
+      
+      "xingbu": {
+        "model": "claude-sonnet-4-6",
+        "provider": "zero-token-gateway"
+      },
+      
+      "libu": {
+        "model": "gpt-4-turbo",
+        "provider": "zero-token-gateway"
+      }
+    },
+    
+    "pipeline_settings": {
+      "_comment": "研究流程设置",
+      
+      "max_retries_per_stage": 3,
+      "timeout_per_stage_seconds": 3600,
+      "enable_parallel_audit": true,
+      "auto_notify_next_stage": true,
+      
+      "output_directory": "~/.openclaw/research_outputs",
+      
+      "audit_standards": {
+        "literature_review": {
+          "min_citations": 20,
+          "min_top_tier_citations": 10,
+          "require_research_gap": true,
+          "require_clear_problem_statement": true
+        },
+        
+        "methodology": {
+          "require_theoretical_basis": true,
+          "require_feasibility_analysis": true,
+          "require_innovation_statement": true,
+          "min_references": 10
+        },
+        
+        "experiments": {
+          "require_statistical_significance": true,
+          "p_value_threshold": 0.05,
+          "require_baseline_comparison": true,
+          "require_reproducibility_info": true,
+          "min_datasets": 2
+        },
+        
+        "discussion": {
+          "require_limitation_discussion": true,
+          "require_future_work": true,
+          "require_comparison_with_prior_work": true,
+          "logical_consistency_required": true
+        },
+        
+        "writing": {
+          "target_format": "ACL",
+          "require_abstract": true,
+          "require_keywords": true,
+          "require_bibtex": true,
+          "language": "academic_english",
+          "grammar_check_required": true
+        }
+      }
+    },
+    
+    "compliance_checks": {
+      "_comment": "刑部合规审查配置",
+      
+      "plagiarism_check": {
+        "enabled": true,
+        "max_similarity_percentage": 15,
+        "exclude_bibliography": true,
+        "exclude_quotes": true
+      },
+      
+      "citation_check": {
+        "enabled": true,
+        "require_consistent_format": true,
+        "detect_fake_citations": true,
+        "format": "bibtex"
+      },
+      
+      "ethics_check": {
+        "enabled": true,
+        "require_ethics_statement_for_human_subjects": true,
+        "require_data_privacy_statement": true
+      },
+      
+      "data_integrity_check": {
+        "enabled": true,
+        "require_raw_data_availability": false,
+        "require_code_availability": true,
+        "statistical_validity_check": true
+      }
+    }
+  }
+}
